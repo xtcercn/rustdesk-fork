@@ -18,6 +18,7 @@ enum WindowType {
   ViewCamera,
   PortForward,
   Terminal,
+  MonitorBoard,
   Unknown
 }
 
@@ -36,6 +37,8 @@ extension Index on int {
         return WindowType.PortForward;
       case 5:
         return WindowType.Terminal;
+      case 6:
+        return WindowType.MonitorBoard;
       default:
         return WindowType.Unknown;
     }
@@ -65,6 +68,7 @@ class RustDeskMultiWindowManager {
   final List<int> _viewCameraWindows = List.empty(growable: true);
   final List<int> _portForwardWindows = List.empty(growable: true);
   final List<int> _terminalWindows = List.empty(growable: true);
+  final List<int> _monitorBoardWindows = List.empty(growable: true);
 
   moveTabToNewWindow(int windowId, String peerId, String sessionId,
       WindowType windowType) async {
@@ -403,6 +407,36 @@ class RustDeskMultiWindowManager {
     return MultiWindowCallResult(windowId, null);
   }
 
+  Future<void> openMonitorBoard({String peerId = ''}) async {
+    final id = peerId.replaceAll(' ', '');
+    if (_monitorBoardWindows.isNotEmpty) {
+      for (final windowId in List<int>.from(_monitorBoardWindows)) {
+        try {
+          final controller = WindowController.fromWindowId(windowId);
+          await controller.show();
+          controller.focus();
+          if (id.isNotEmpty) {
+            await DesktopMultiWindow.invokeMethod(
+                windowId, kWindowEventAddMonitorPeer, id);
+          }
+          registerActiveWindow(windowId);
+          return;
+        } catch (e) {
+          debugPrint('Failed to focus monitor board $windowId: $e');
+        }
+      }
+      _monitorBoardWindows.clear();
+    }
+    final params = jsonEncode({
+      'type': WindowType.MonitorBoard.index,
+      'id': id,
+    });
+    final windowId = await newSessionWindow(
+        WindowType.MonitorBoard, id, params, _monitorBoardWindows, false);
+    WindowController.fromWindowId(windowId)
+        .setTitle(getWindowName(overrideType: WindowType.MonitorBoard));
+  }
+
   Future<MultiWindowCallResult> call(
       WindowType type, String methodName, dynamic args) async {
     final wnds = _findWindowsByType(type);
@@ -435,6 +469,8 @@ class RustDeskMultiWindowManager {
         return _portForwardWindows;
       case WindowType.Terminal:
         return _terminalWindows;
+      case WindowType.MonitorBoard:
+        return _monitorBoardWindows;
       case WindowType.Unknown:
         break;
     }
@@ -459,6 +495,10 @@ class RustDeskMultiWindowManager {
         break;
       case WindowType.Terminal:
         _terminalWindows.clear();
+        break;
+      case WindowType.MonitorBoard:
+        _monitorBoardWindows.clear();
+        break;
       case WindowType.Unknown:
         break;
     }

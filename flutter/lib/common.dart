@@ -9,6 +9,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common/formatter/id_formatter.dart';
+import 'package:flutter_hbb/desktop/monitor/monitor_board.dart';
 import 'package:flutter_hbb/desktop/widgets/refresh_wrapper.dart';
 import 'package:flutter_hbb/desktop/widgets/tabbar_widget.dart';
 import 'package:flutter_hbb/main.dart';
@@ -109,6 +110,7 @@ enum DesktopType {
   terminal,
   cm,
   portForward,
+  monitor,
 }
 
 bool isDoubleEqual(double a, double b) {
@@ -701,6 +703,10 @@ String formatDurationToTime(Duration duration) {
 }
 
 closeConnection({String? id}) {
+  if (desktopType == DesktopType.monitor) {
+    monitorBoardCloseConnection?.call(id);
+    return;
+  }
   if (isAndroid || isIOS) {
     () async {
       await SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual,
@@ -3107,6 +3113,8 @@ String getWindowName({WindowType? overrideType}) {
       return "Port Forward - $name";
     case WindowType.RemoteDesktop:
       return "Remote Desktop - $name";
+    case WindowType.MonitorBoard:
+      return "${translate('Monitor board')} - $name";
     default:
       break;
   }
