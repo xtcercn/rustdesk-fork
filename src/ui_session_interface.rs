@@ -516,6 +516,29 @@ impl<T: InvokeUiSession> Session<T> {
         self.send(Data::Message(msg));
     }
 
+    /// Cap a glance session without writing quality or FPS into the peer config.
+    /// The client auto-FPS path treats a custom FPS below 5 as 30, so the cap is 5.
+    pub fn apply_monitor_glance(&self) {
+        let msg = self
+            .lc
+            .write()
+            .unwrap()
+            .set_custom_fps(MONITOR_GLANCE_FPS, false);
+        self.send(Data::Message(msg));
+
+        let mut misc = Misc::new();
+        misc.set_option(OptionMessage {
+            image_quality: ImageQuality::Low.into(),
+            disable_audio: BoolOption::Yes.into(),
+            disable_clipboard: BoolOption::Yes.into(),
+            disable_keyboard: BoolOption::Yes.into(),
+            ..Default::default()
+        });
+        let mut msg_out = Message::new();
+        msg_out.set_misc(misc);
+        self.send(Data::Message(msg_out));
+    }
+
     pub fn get_remember(&self) -> bool {
         self.lc.read().unwrap().remember
     }
@@ -2112,4 +2135,17 @@ async fn start_one_port_forward<T: InvokeUiSession>(
 async fn send_note(url: String, id: String, sid: u64, note: String) {
     let body = serde_json::json!({ "id": id, "session_id": sid, "note": note });
     allow_err!(crate::post_request(url, body.to_string(), "").await);
+}
+
+/// Glance sessions use 5 FPS. `io_loop` replaces a custom FPS below 5 with 30.
+pub const MONITOR_GLANCE_FPS: i32 = 5;
+
+#[cfg(test)]
+mod monitor_glance_tests {
+    use super::MONITOR_GLANCE_FPS;
+
+    #[test]
+    fn glance_fps_stays_inside_the_client_accepted_range() {
+        assert_eq!(MONITOR_GLANCE_FPS, 5);
+    }
 }
