@@ -11,14 +11,14 @@ use async_trait::async_trait;
 use base::config::keys;
 #[cfg(not(feature = "flutter"))]
 use base::fs;
-use base::message_proto::*;
+use base::message_proto::{option_message::BoolOption, *};
 #[cfg(feature = "flutter")]
 use bytes::Bytes;
 use hbb_common::{
     allow_err,
     config::{Config, LocalConfig, PeerConfig},
     get_version_number, log,
-    rendezvous_proto::{BoolOption, ConnType},
+    rendezvous_proto::ConnType,
     tokio::{
         self,
         sync::mpsc,
