@@ -36,6 +36,24 @@ RustDesk welcomes contribution from everyone. See [CONTRIBUTING.md](docs/CONTRIB
     alt="Get it on Flathub"
     height="80">](https://flathub.org/apps/com.rustdesk.RustDesk)
 
+## This fork
+
+This fork is adding browser-style tab drag and a four-screen low-FPS monitor board. The notes below paraphrase useful suggestions from official RustDesk discussions.
+
+### Tab reordering
+
+- Let people rearrange tabs in the active connections window, instead of new connections always opening on the right. [Discussion 9194](https://github.com/rustdesk/rustdesk/discussions/9194)
+- Drag tabs left or right like a browser. Also merge a detached session window back into the tabbed window, by dropping it on the tab bar or choosing a merge action. Changing order today means disconnecting and reconnecting. [Discussion 17832](https://github.com/rustdesk/rustdesk/discussions/17832)
+- After earlier tab-bar work, reorderable tabs were still listed as unfinished. [Discussion 7837](https://github.com/rustdesk/rustdesk/discussions/7837)
+
+### Multi-session monitoring
+
+- Show several remote computers in one grid window. Run the previews at a lower framerate or resolution, and click a tile to enlarge it or open a control session. [Discussion 15585](https://github.com/rustdesk/rustdesk/discussions/15585)
+- Tile active sessions in the app itself, for example 2x2 or 3x3, without detaching them to OS windows. Do not send mouse input while hovering; wait until the tile is clicked. Overlay a name or avatar so machines are easy to tell apart, and allow presenting one tile fullscreen on a chosen monitor. [Discussion 15982](https://github.com/rustdesk/rustdesk/discussions/15982)
+- Keep small live windows in one layout, and click a small window to enlarge that computer. A later comment asked for a low-framerate multi-screen overview, then full control of one machine. [Discussion 9083](https://github.com/rustdesk/rustdesk/discussions/9083)
+- Arrange several computers on one screen so operators can watch them together. [Discussion 878](https://github.com/rustdesk/rustdesk/discussions/878)
+- Offer a configurable screen wall, for example 3x3 or 4x4. Click a screen to take control, show online or offline status, optionally rotate tiles, and adapt bandwidth or resolution. [Discussion 13305](https://github.com/rustdesk/rustdesk/discussions/13305)
+
 ## Dependencies
 
 Desktop versions use Flutter or Sciter (deprecated) for GUI. This tutorial is for Sciter only, since it is easier and more friendly to start. Check out our [CI](https://github.com/rustdesk/rustdesk/blob/master/.github/workflows/flutter-build.yml) for building the Flutter version.
