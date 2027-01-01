@@ -147,6 +147,32 @@ class DesktopTabController {
     onRemoved?.call(index, key);
   }
 
+  /// [oldIndex] and [newIndex] follow [ReorderableListView.onReorder].
+  void reorder(int oldIndex, int newIndex) {
+    if (!isDesktop) return;
+    final len = state.value.tabs.length;
+    if (oldIndex < 0 || oldIndex >= len) return;
+    if (newIndex < 0 || newIndex > len) return;
+    if (oldIndex < newIndex) {
+      newIndex -= 1;
+    }
+    if (oldIndex == newIndex || newIndex < 0 || newIndex >= len) return;
+    if (state.value.selected < 0 || state.value.selected >= len) return;
+    final selectedKey = state.value.tabs[state.value.selected].key;
+    state.update((val) {
+      if (val == null) return;
+      final tab = val.tabs.removeAt(oldIndex);
+      val.tabs.insert(newIndex, tab);
+    });
+    final selected =
+        state.value.tabs.indexWhere((tab) => tab.key == selectedKey);
+    if (selected >= 0) {
+      jumpTo(selected, callOnSelected: false);
+    } else {
+      state.refresh();
+    }
+  }
+
   /// For addTab, tabPage has not been initialized, set [callOnSelected] to false,
   /// and call [onSelected] at the end of initState
   bool jumpTo(int index, {bool callOnSelected = true}) {
@@ -572,7 +598,9 @@ class _DesktopTabState extends State<DesktopTab>
               /// to-do refactor, separate connection state and UI state for remote session.
               /// [workaround] PageView children need an immutable list, after it has been passed into PageView
               final tabLen = state.value.tabs.length;
-              if (tabLen == _tabWidgets.length) {
+              if (tabLen == _tabWidgets.length &&
+                  _tabWidgets.asMap().entries.every((e) =>
+                      identical(e.value, state.value.tabs[e.key].page))) {
                 return _tabWidgets;
               } else if (_tabWidgets.isNotEmpty &&
                   tabLen == _tabWidgets.length + 1) {
@@ -987,57 +1015,87 @@ class _ListView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() => ListView(
-        controller: state.value.scrollController,
-        scrollDirection: Axis.horizontal,
-        shrinkWrap: true,
-        physics: const BouncingScrollPhysics(),
-        children: isHideSingleItem()
-            ? List.empty()
-            : state.value.tabs.asMap().entries.map((e) {
-                final index = e.key;
-                final tab = e.value;
-                final label = labelGetter == null
-                    ? Rx<String>(tab.label)
-                    : labelGetter!(tab.label);
-                final child = VisibilityDetector(
+    return Obx(() {
+      final reorderable = !isHideSingleItem() && state.value.tabs.length > 1;
+      final children = isHideSingleItem()
+          ? <Widget>[]
+          : state.value.tabs.asMap().entries.map((e) {
+              final index = e.key;
+              final tab = e.value;
+              final label = labelGetter == null
+                  ? Rx<String>(tab.label)
+                  : labelGetter!(tab.label);
+              final child = VisibilityDetector(
+                key: ValueKey(tab.key),
+                onVisibilityChanged: onVisibilityChanged,
+                child: _Tab(
                   key: ValueKey(tab.key),
-                  onVisibilityChanged: onVisibilityChanged,
-                  child: _Tab(
-                    key: ValueKey(tab.key),
-                    index: index,
-                    tabInfoKey: tab.key,
-                    label: label,
-                    tabType: controller.tabType,
-                    selectedIcon: tab.selectedIcon,
-                    unselectedIcon: tab.unselectedIcon,
-                    closable: tab.closable,
-                    selected: state.value.selected,
-                    onClose: () {
-                      if (tab.onTabCloseButton != null) {
-                        tab.onTabCloseButton!();
-                      } else {
-                        controller.remove(index);
-                      }
-                    },
-                    onTap: () {
-                      controller.jumpTo(index);
-                      tab.onTap?.call();
-                    },
-                    tabBuilder: tabBuilder,
-                    tabMenuBuilder: tabMenuBuilder,
-                    maxLabelWidth: maxLabelWidth,
-                    selectedTabBackgroundColor: selectedTabBackgroundColor ??
-                        MyTheme.tabbar(context).selectedTabBackgroundColor,
-                    unSelectedTabBackgroundColor: unSelectedTabBackgroundColor,
-                    selectedBorderColor: selectedBorderColor,
-                  ),
-                );
+                  index: index,
+                  tabInfoKey: tab.key,
+                  label: label,
+                  tabType: controller.tabType,
+                  selectedIcon: tab.selectedIcon,
+                  unselectedIcon: tab.unselectedIcon,
+                  closable: tab.closable,
+                  selected: state.value.selected,
+                  onClose: () {
+                    if (tab.onTabCloseButton != null) {
+                      tab.onTabCloseButton!();
+                    } else {
+                      controller.remove(index);
+                    }
+                  },
+                  onTap: () {
+                    controller.jumpTo(index);
+                    tab.onTap?.call();
+                  },
+                  tabBuilder: tabBuilder,
+                  tabMenuBuilder: tabMenuBuilder,
+                  maxLabelWidth: maxLabelWidth,
+                  selectedTabBackgroundColor: selectedTabBackgroundColor ??
+                      MyTheme.tabbar(context).selectedTabBackgroundColor,
+                  unSelectedTabBackgroundColor: unSelectedTabBackgroundColor,
+                  selectedBorderColor: selectedBorderColor,
+                ),
+              );
+              if (!reorderable) {
                 return GestureDetector(
                   onPanStart: (e) {},
                   child: child,
                 );
-              }).toList()));
+              }
+              return ReorderableDragStartListener(
+                key: ValueKey(tab.key),
+                index: index,
+                child: child,
+              );
+            }).toList();
+      if (reorderable) {
+        return ReorderableListView(
+          scrollController: state.value.scrollController,
+          scrollDirection: Axis.horizontal,
+          shrinkWrap: true,
+          physics: const BouncingScrollPhysics(),
+          buildDefaultDragHandles: false,
+          padding: EdgeInsets.zero,
+          onReorder: controller.reorder,
+          proxyDecorator: (child, index, animation) {
+            return Material(
+              color: Colors.transparent,
+              elevation: 4,
+              child: child,
+            );
+          },
+          children: children,
+        );
+      }
+      return ListView(
+          controller: state.value.scrollController,
+          scrollDirection: Axis.horizontal,
+          shrinkWrap: true,
+          physics: const BouncingScrollPhysics(),
+          children: children);
+    });
   }
 }
 
