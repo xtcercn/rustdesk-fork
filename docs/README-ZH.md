@@ -34,6 +34,24 @@ RustDesk 期待各位的贡献. 如何参与开发? 详情请看 [CONTRIBUTING-Z
     alt="Get it on F-Droid"
     height="80">](https://f-droid.org/en/packages/com.carriez.flutter_hbb)
 
+## 本分支
+
+本分支正在加入浏览器式标签拖拽，以及四屏低帧率监控看板。下面是对官方 RustDesk 讨论中有用建议的转述。
+
+### 标签排序
+
+- 允许在活动连接窗口里重排标签，而不是让新连接总是出现在最右侧。[讨论 9194](https://github.com/rustdesk/rustdesk/discussions/9194)
+- 像浏览器一样左右拖动标签。也支持把已拆出的会话窗口合并回标签窗口，可以拖到标签栏，或使用合并操作。现在要改顺序，只能断开再按目标顺序重连。[讨论 17832](https://github.com/rustdesk/rustdesk/discussions/17832)
+- 标签栏做过一轮改进之后，可重排标签仍被列为未完成项。[讨论 7837](https://github.com/rustdesk/rustdesk/discussions/7837)
+
+### 多会话监控
+
+- 在一个网格窗口里同时查看多台远程电脑。预览使用更低帧率或分辨率，点击某一格可放大或打开控制会话。[讨论 15585](https://github.com/rustdesk/rustdesk/discussions/15585)
+- 在应用内直接平铺活动会话，例如 2x2 或 3x3，不必先拆成系统窗口。悬停时不要把鼠标发给远端，等点击该格后再控制。在缩略图上显示名称或头像，方便辨认机器，并支持把某一格全屏投到指定显示器。[讨论 15982](https://github.com/rustdesk/rustdesk/discussions/15982)
+- 把多个实时小窗放在同一布局里，点击小窗即可放大那台电脑。后续评论还希望有低帧率多屏总览，再点进单台机器做完整控制。[讨论 9083](https://github.com/rustdesk/rustdesk/discussions/9083)
+- 把多台电脑整齐排在一块屏幕上，方便运维同时查看。[讨论 878](https://github.com/rustdesk/rustdesk/discussions/878)
+- 提供可配置的屏幕墙，例如 3x3 或 4x4。点击某一屏即可接管，显示在线或离线状态，可选自动轮巡，并按带宽或分辨率自适应。[讨论 13305](https://github.com/rustdesk/rustdesk/discussions/13305)
+
 ## 依赖
 
 桌面版本使用 Flutter 或 Sciter（已弃用）作为 GUI，本教程仅适用于 Sciter，因为它更简单且更易于上手。查看我们的[CI](https://github.com/rustdesk/rustdesk/blob/master/.github/workflows/flutter-build.yml)以构建 Flutter 版本。
