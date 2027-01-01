@@ -18,7 +18,7 @@ use hbb_common::{
     allow_err,
     config::{Config, LocalConfig, PeerConfig},
     get_version_number, log,
-    rendezvous_proto::ConnType,
+    rendezvous_proto::{BoolOption, ConnType},
     tokio::{
         self,
         sync::mpsc,
